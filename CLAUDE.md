@@ -9,7 +9,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Vor dem PR selbst prüfen: JS-Syntax, Alpine-Bindings ↔ Methoden/Konstanten, IDs, Design-Tokens, Dark Mode, Handy + Desktop.
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben PR anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v10`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v11`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -34,9 +34,10 @@ Neue gecachte Datei → in `CORE` von `sw.js` aufnehmen und Version erhöhen.
 | Views: `loading`, `auth`, `noaccess`, App | `view ===` |
 | Tabs: `today` (Erfassung), `hist` (Verlauf), `profile` | `tab ===` |
 | Seitenfeld Eintrag (Desktop), Tab-Leiste (Handy) | `Seitenfeld`, `Tab-Leiste` |
-| Helfer `isOffline`, `withTimeout` | `const withTimeout` |
+| Helfer `isOffline`, `withTimeout`, `pulse` (Klasse `.did`) | `const withTimeout` |
 | Komponente: `init`, `bootWatch`, `loadMe`, `checkAccess`, `submitAuth`, `signOut` | `async init` |
-| Daten: `loadEntries`, `save`, `send`, `flushQueue`, `deleteEntry`, `goTo` | `async save` |
+| Daten: `loadEntries`, `save`, `send` (Timeout 8 s → Warteschlange), `flushQueue`, `deleteEntry`, `goTo` (wartet nicht aufs Senden) | `async save` |
+| Speicherstatus-Pille `.save-pill` + `flashSaved()`, Einklappen bei Stärke 0 `restFolded()`/`showRest` | `flashSaved`, `restFolded` |
 | Export: `exportCsv` (alle Einträge), `openPdf`/`exportPdf` (Auswahlfenster `pdfOpen`: Zeitraum `pdfFrom`/`pdfTo` + `PDF_RANGES`, schmerzfreie Tage + Spalten `pdfOpt`/`PDF_COLS`; Druckansicht `#printSheet` + `window.print`, S/W-Balken 0–5, CSS `@media print`) | `exportPdf` |
 | Start-Notbremse (8 s „Neu laden“) | `Neu laden` |
 
@@ -67,7 +68,7 @@ Neue Konstante im Markup → dort ergänzen.
 - Text: `--ink #1c1c1e`, `--text #3a3a3c`, `--mute #6c6c70`.
 - Akzent Pflaume: `--p1 #7a4a8f` (dunkel `#cfa6e6`), `--p1-soft`, `--on-p1`.
 - Intensität: `--lv0` Salbei (schmerzfrei), `--lv1` Bernstein (1–2), `--lv2` Orange (3), `--lv3` Himbeere (4–5), je mit `-soft`.
-- Status: `--ok`, `--warn`, `--danger`, `--danger-soft`.
+- Status: `--ok`, `--warn`, `--danger`, `--danger-soft`. Abdunkeln hinter Dialogen: `--scrim` (+ `blur(3px)`).
 - `--radius 18px`, `--radius-s 12px`, `--shadow`, `--pop`, `--font` (Systemschrift/SF), `--serif` (New York, Überschriften).
 - Aliasse für `ios-nav.js`: `--border`, `--accent`, `--card-hover`, `--muted`.
 - Apple-Designsprache: weiße Karten auf Grau, iOS-Segmente, Linien-Symbole statt Emojis, `prefers-reduced-motion/-transparency` beachten.
@@ -77,4 +78,6 @@ Neue Konstante im Markup → dort ergänzen.
 - Neue Farben als Variable in `:root` **und** `.dark`, nicht hart im Markup.
 - Neue Auswahl-Optionen nur in den Listen-Konstanten ergänzen; gespeichert werden die Klartexte bzw. `id`s.
 - Bestehende DB-Werte bleiben gültig (z. B. alte `pain` > 5 zählen als stark).
+- Bewegung: häufige Aktionen ≤ 150 ms (Tab-Wechsel `fade-enter`), Bestätigung per `pulse(el)`, Icon-Wechsel per `.swap` (Kinder mit `.on`, Blur-Überblendung).
+- Handy: Tippflächen ≥ 44 px; innere Scrollbereiche mit `overscroll-behavior: contain`.
 - Gesundheitsdaten: nichts loggen, nichts an Dritte, Supabase-Antworten nicht im SW cachen.

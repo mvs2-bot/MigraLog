@@ -38,6 +38,7 @@
       --ok: #248a3d; --warn: #b25000; --danger: #d70015; --danger-soft: #ffe6e8;
       --radius: 18px; --radius-s: 12px; --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 14px rgba(0, 0, 0, .04);
       --pop: 0 12px 40px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .06);
+      --scrim: rgba(0, 0, 0, .35); /* Abdunkeln hinter Dialogen und Seitenfeld */
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
       /* Namen, die ios-nav.js erwartet */
@@ -51,7 +52,7 @@
       --lv0: #8fc49c; --lv1: #ffc95c; --lv2: #ff9a5c; --lv3: #ff7a8a;
       --lv0-soft: #15281a; --lv1-soft: #33280b; --lv2-soft: #3a1e0e; --lv3-soft: #3d1419;
       --ok: #30d158; --warn: #ffb340; --danger: #ff6961; --danger-soft: #3a1412;
-      --shadow: none; --pop: 0 16px 48px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .08);
+      --shadow: none; --pop: 0 16px 48px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .08); --scrim: rgba(0, 0, 0, .55);
     }
     [x-cloak], [hidden] { display: none !important; }
     * { box-sizing: border-box; }
@@ -205,7 +206,7 @@
     .pick-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--p1); color: var(--on-p1); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
     .pick-row .ic { width: 16px; height: 16px; color: var(--mute); transition: transform .2s; }
     .pick-row[aria-expanded="true"] .ic { transform: rotate(180deg); }
-    .pick-pop { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 15; max-height: min(60vh, 420px); overflow: auto; padding: 6px; border-radius: 14px; background: var(--card); box-shadow: var(--pop); }
+    .pick-pop { overscroll-behavior: contain; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 15; max-height: min(60vh, 420px); overflow: auto; padding: 6px; border-radius: 14px; background: var(--card); box-shadow: var(--pop); }
     .pick-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 15px; text-align: left; }
     .pick-opt:hover { background: var(--hover); }
     .pick-opt .box { flex: none; width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--line); display: grid; place-items: center; color: transparent; }
@@ -215,11 +216,28 @@
     .pick-add { display: flex; gap: 6px; padding: 6px 4px 2px; }
     .pick-add input { flex: 1; min-width: 0; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--well); font-size: 15px; color: var(--ink); }
     .pick-add input:focus { outline: 2px solid var(--p1); outline-offset: 0; }
-    .pick-done { display: block; width: 100%; min-height: 40px; text-align: center; }
+    .pick-done { position: sticky; bottom: -6px; display: block; width: 100%; min-height: 44px; text-align: center; background: var(--card); }
 
-    .status { margin-top: 14px; min-height: 18px; text-align: center; font-size: 12px; font-weight: 500; color: var(--mute); }
-    .status.err { color: var(--danger); }
-    .status.pending { color: var(--warn); }
+    /* Speicherstatus: Pille mit Symbol (Punkt → Kreis → Häkchen), Puls bei „Gespeichert“ */
+    .status { display: flex; justify-content: center; margin-top: 14px; min-height: 28px; pointer-events: none; }
+    .save-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 12px 4px 9px; border-radius: 999px; background: var(--well);
+      font-size: 12px; font-weight: 500; color: var(--mute); transition: opacity .3s; }
+    .status.ok .swap { color: var(--ok); }
+    .status.err .save-pill { color: var(--danger); background: var(--danger-soft); }
+    .status.pending .save-pill { color: var(--warn); }
+    .save-pill .ic { width: 15px; height: 15px; stroke-width: 2.4; }
+    .ring { display: block; width: 12px; height: 12px; margin: 1.5px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+    .fold { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; margin-top: 18px; padding: 6px 14px; border-radius: var(--radius-s);
+      background: var(--lv0-soft); font-size: 13px; color: var(--text); }
+    .fold .link { min-height: 40px; }
+
+    /* Icon-Wechsel: beide Symbole übereinander, sanft mit Weichzeichner überblenden */
+    .swap { display: inline-grid; place-items: center; flex: none; }
+    .swap > * { grid-area: 1 / 1; opacity: 0; transform: scale(.6); filter: blur(3px); transition: opacity .18s, transform .18s, filter .18s; }
+    .swap > .on { opacity: 1; transform: none; filter: none; }
+    /* Puls zur Bestätigung (pulse() im Skript), wie im Dashboard */
+    .did { animation: did .26s cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes did { 45% { transform: scale(1.08); } }
 
     /* ---------------- Statistik ---------------- */
     .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -264,8 +282,8 @@
     .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 10px; }
     .list-acts { display: flex; gap: 6px; }
     .pdf-wrap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
-    .pdf-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, .25); }
-    .pdf-dlg { position: relative; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; box-shadow: var(--pop); }
+    .pdf-bg { position: absolute; inset: 0; background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: scrim-in .15s ease-out both; }
+    .pdf-dlg { overscroll-behavior: contain; position: relative; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; box-shadow: var(--pop); }
     .pdf-hint { margin-top: 4px; font-size: 13px; color: var(--mute); }
     .pdf-label { margin: 18px 0 8px; font-size: 13px; font-weight: 600; color: var(--text); }
     .pdf-label small { font-weight: 400; color: var(--mute); }
@@ -336,8 +354,8 @@
     .trend button[aria-pressed="true"] span { background: var(--p1-soft); color: var(--p1); font-weight: 600; }
     .trend button:focus-visible { outline: 2px solid var(--p1); outline-offset: 2px; border-radius: 8px; }
     .trend-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 11px; color: var(--mute); }
-    .peek-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .18); }
-    .peek { position: fixed; z-index: 51; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100vw; overflow-y: auto; background: var(--card); box-shadow: var(--pop); padding: 20px 24px 28px; }
+    .peek-bg { position: fixed; inset: 0; z-index: 50; background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: scrim-in .15s ease-out both; }
+    .peek { overscroll-behavior: contain; position: fixed; z-index: 51; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100vw; overflow-y: auto; background: var(--card); box-shadow: var(--pop); padding: 20px 24px 28px; }
     .peek-head { display: flex; align-items: center; gap: 8px; }
     .peek-head .mid { flex: 1; min-width: 0; text-align: center; }
     .peek-head h2 { font-size: 20px; font-weight: 700; color: var(--ink); }
@@ -379,8 +397,9 @@
     .load-msg { margin: 14px 16px 16px; font-size: 13px; color: var(--mute); }
     .spin { width: 18px; height: 18px; margin: 80px auto; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--mute); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .fade-enter { animation: fade .3s ease both; }
-    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .fade-enter { animation: fade .15s ease-out both; }
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes scrim-in { from { opacity: 0; } }
 
     /* ---------------- Größere Handys / kleine Tablets ---------------- */
     @media (min-width: 480px) {
@@ -450,11 +469,18 @@
       /* Segmente, Mond und Profilbild im Kopf übernimmt die Leiste unten */
       .tabs, .acts.in-app .theme-btn, .acts.in-app .me { display: none !important; }
       main { padding-top: 12px; padding-bottom: calc(62px + 36px + env(safe-area-inset-bottom, 0px)); }
+      /* Fitts: häufige Ziele mindestens 44 px */
+      .day .icon-btn, .cal-head .icon-btn { width: 44px; height: 44px; }
+      .btn.small, .seg button { min-height: 44px; }
+      /* Speicherstatus bleibt beim Scrollen über der Tab-Leiste sichtbar und blendet nach dem Speichern aus */
+      .status { position: sticky; z-index: 5; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+      .save-pill { background: var(--card); box-shadow: var(--pop); }
+      .status.faded .save-pill { opacity: 0; }
     }
     @media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .spin { animation: spin 1.6s linear infinite !important; } }
-    @media (prefers-reduced-transparency: reduce) { header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+    @media (prefers-reduced-transparency: reduce) { header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } .pdf-bg, .peek-bg { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
     /* Druckansicht (PDF-Export): bewusst reines Schwarz auf Weiß, Stärke als Balkenlänge statt Farbe.
        Gefüllte Segmente über dicke Rahmen, damit sie auch ohne „Hintergrundgrafiken drucken“ erscheinen. */
@@ -562,8 +588,8 @@
 
     <div class="acts" :class="view === 'app' && 'in-app'">
       <button @click="toggleTheme()" class="icon-btn theme-btn" type="button" :aria-label="dark ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln'" :title="dark ? 'Hell' : 'Dunkel'">
-        <svg x-show="!dark" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-        <svg x-show="dark" x-cloak class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+        <span class="swap" aria-hidden="true"><svg :class="!dark && 'on'" class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg :class="dark && 'on'" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span>
       </button>
 
       <!-- Profilmenü wie in den anderen Apps -->
@@ -685,6 +711,11 @@
           <div class="scale-ends"><span>0 kein Schmerz</span><span>5 sehr stark</span></div>
         </div>
 
+        <!-- Schmerzfreier Tag: weitere Angaben nur auf Wunsch (Hick) -->
+        <p class="fold" x-show="restFolded()" x-cloak>Schmerzfrei, schön. Mehr braucht es heute nicht.
+          <button type="button" class="link" @click="showRest = true">Details ergänzen</button></p>
+        <div x-show="!restFolded()">
+
         <!-- 2. Kopfschmerzart -->
         <div class="block" role="group" aria-labelledby="lblType">
           <p class="lbl" id="lblType">Kopfschmerzart</p>
@@ -775,6 +806,8 @@
           </div>
         </div>
 
+        </div>
+
         <!-- 6. Notiz -->
         <div class="block">
           <p class="lbl"><label for="note">Notiz</label><small>optional</small></p>
@@ -783,7 +816,16 @@
           </div>
         </div>
 
-        <p class="status" :class="{ err: saveState === 'error', pending: saveState === 'offline' }" x-text="saveStatus()" aria-live="polite"></p>
+        <p class="status" :class="{ err: saveState === 'error', pending: saveState === 'offline', ok: saveState === 'saved', faded: statusFaded }" aria-live="polite">
+          <span class="save-pill" x-show="saveState !== 'idle'" x-cloak>
+            <span class="swap" aria-hidden="true">
+              <span :class="(saveState === 'pending' || saveState === 'saving') && 'on'"><i class="ring"></i></span>
+              <svg :class="saveState === 'saved' && 'on'" class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+              <svg :class="(saveState === 'error' || saveState === 'offline') && 'on'" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16v.01"/></svg>
+            </span>
+            <span x-text="saveStatus()"></span>
+          </span>
+        </p>
       </article>
       </div>
 
@@ -1101,6 +1143,14 @@
   const isOffline = e => !navigator.onLine || /fetch|network|load failed|timeout/i.test(String(e?.message || e));
   // Netzanfragen nicht ewig warten lassen (z. B. schlechtes Netz oder App aus dem Hintergrund)
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
+  // Rückmeldung: Element kurz pulsieren lassen (Klasse .did), wie pulse() im Dashboard
+  function pulse(el) {
+    if (!el) return;
+    el.classList.remove('did');
+    void el.offsetWidth; // Animation neu starten
+    el.classList.add('did');
+    el.addEventListener('animationend', () => el.classList.remove('did'), { once: true });
+  }
 
   const emptyEntry = () => ({ pain: null, headache_type: null, phase: null, started_at: null, locations: [], symptoms: [], triggers: [], meds: [], med_time: null, med_effect: null, impact: null, note: '' });
   const FIELDS = Object.keys(emptyEntry());
@@ -1153,6 +1203,9 @@
       lastSync: null,
       calMonth: toISO(new Date()).slice(0, 7),
       confirmDelete: null,
+      showRest: false,            // Details trotz schmerzfreiem Tag aufgeklappt
+      statusFaded: false,         // Handy: Status-Pille nach dem Speichern ausblenden
+      fadeTimer: null,
       desk: false,                // Desktop-Layout ab 1024 px
       peek: null,                 // Datum im Seitenfeld des Verlaufs (nur Desktop)
       deleting: false,
@@ -1344,10 +1397,12 @@
         n.started_at = hhmm(n.started_at); n.med_time = hhmm(n.med_time); n.note = n.note || '';
         this.entry = n;
         this.open = null;
+        this.showRest = false;
       },
 
       queueSave() {
         this.saveState = 'pending';
+        this.statusFaded = false; clearTimeout(this.fadeTimer);
         clearTimeout(this.saveTimer);
         this.saveTimer = setTimeout(() => this.save(), 700);
       },
@@ -1369,14 +1424,16 @@
         this.upsertLocal(row);
         this.saveState = 'saving';
         const ok = await this.send(row);
-        if (ok) { if (this.saveState === 'saving') this.saveState = 'saved'; }
+        if (ok) { if (this.saveState === 'saving') { this.saveState = 'saved'; this.flashSaved(); } }
         else if (navigator.onLine === false || this.saveState === 'offline') {
           const q = this.readQueue(); q[row.entry_date] = row; this.writeQueue(q);
         }
       },
 
       async send(row) {
-        const { data, error } = await this.sb.from('migralog_entries').upsert(row, { onConflict: 'user_id,entry_date' }).select().single();
+        let data, error;
+        try { ({ data, error } = await withTimeout(this.sb.from('migralog_entries').upsert(row, { onConflict: 'user_id,entry_date' }).select().single(), 8000)); }
+        catch (e) { error = e; }   // Timeout zählt als offline → Warteschlange
         if (error) {
           if (isOffline(error)) { this.saveState = 'offline'; const q = this.readQueue(); q[row.entry_date] = row; this.writeQueue(q); }
           else { console.error(error); this.saveState = 'error'; }
@@ -1394,7 +1451,7 @@
         if (!rows.length) return;
         let all = true;
         for (const r of rows) if (!(await this.send(r))) { all = false; break; }
-        if (all && this.saveState === 'offline') this.saveState = 'saved';
+        if (all && this.saveState === 'offline') { this.saveState = 'saved'; this.flashSaved(); }
       },
 
       upsertLocal(row) {
@@ -1430,6 +1487,19 @@
         if (this.saveState === 'offline' || n) return `Offline · ${n || 1} ${n === 1 || !n ? 'Eintrag wartet' : 'Einträge warten'}`;
         if (this.saveState === 'saving' || this.saveState === 'pending') return 'Speichert …';
         return this.lastSync ? 'Verbunden · zuletzt ' + this.lastSync.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'Verbunden';
+      },
+      // Puls an Status-Pille und Sync-Punkt; am Handy blendet die Pille danach aus
+      flashSaved() {
+        this.statusFaded = false; clearTimeout(this.fadeTimer);
+        this.$nextTick(() => document.querySelectorAll('.save-pill, .sync-dot').forEach(pulse));
+        this.fadeTimer = setTimeout(() => { if (this.saveState === 'saved') this.statusFaded = true; }, 2500);
+      },
+      // Stärke 0 und noch keine weiteren Angaben → Detailblöcke einklappen
+      restFolded() {
+        const e = this.entry;
+        if (e.pain !== 0 || this.showRest) return false;
+        return !(e.headache_type || e.started_at || (e.phase && e.phase !== 'free') || e.impact !== null
+          || e.locations.length || e.symptoms.length || e.triggers.length || e.meds.length);
       },
       saveStatus() {
         return { idle: '', pending: 'Änderungen …', saving: 'Speichert …', saved: 'Gespeichert',
@@ -1468,7 +1538,8 @@
       medOptions() { return this.usedValues('meds', MEDS, 0); },   // nur MEDS + im Eintrag schon gewählte Altwerte
 
       async goTo(iso) {
-        if (this.saveState === 'pending') await this.save();
+        // nicht auf den Server warten: save() baut die Zeile sofort mit dem alten Datum, Senden läuft im Hintergrund
+        if (this.saveState === 'pending') this.save();
         this.date = iso;
         this.calMonth = iso.slice(0, 7);
         this.tab = 'today';
