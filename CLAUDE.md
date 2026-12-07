@@ -5,9 +5,10 @@ Auslöser und Medikamente erfassen und auswerten. Designsprache und Konto wie Da
 Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprache in UI, Kommentaren, Commits: Deutsch.
 
 ## Arbeitsweise (Token-Effizienz)
+- **Git: immer direkt auf `main`** (vorher `git pull --rebase`), keine Feature-Branches, keine Pull Requests, nie Force-Push. Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
 - Nicht das ganze Repo einlesen. `index.html` (~1500 Zeilen) per `grep -n` anspringen (Karte unten).
-- Vor dem PR selbst prüfen: JS-Syntax, Alpine-Bindings ↔ Methoden/Konstanten, IDs, Design-Tokens, Dark Mode, Handy + Desktop.
-- Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben PR anpassen (max. 150 Zeilen).
+- Vor dem Push selbst prüfen: JS-Syntax, Alpine-Bindings ↔ Methoden/Konstanten, IDs, Design-Tokens, Dark Mode, Handy + Desktop.
+- Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
 - Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v11`).
 
@@ -47,7 +48,7 @@ Neue Konstante im Markup → dort ergänzen.
 ## Supabase-Anbindung
 - Gemeinsames Core-Projekt, `supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)`, supabase-js `2.45.4`, Alpine `3.14.1` (jsDelivr).
 - **Schema liegt ausschließlich im Repo `supabase-core`** (Migrationen `…_migralog_core`, `…_migralog_headache_type`).
-  Schemaänderung = dort neue Migration mit Test, eigener PR.
+  Schemaänderung = dort neue Migration mit Test, eigener Commit dort.
 - Genutzt:
   - RPC `migralog_is_member()` (Zugangsprüfung, Ergebnis gecacht), `overall_app_role(p_app)` (Admin-Link).
   - Tabelle `overall_profiles` (`display_name`, `avatar_path`), Storage-Bucket `avatars` (Signed URL).
