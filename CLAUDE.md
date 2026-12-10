@@ -10,7 +10,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Vor dem Push selbst prüfen: JS-Syntax, Alpine-Bindings ↔ Methoden/Konstanten, IDs, Design-Tokens, Dark Mode, Handy + Desktop.
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v11`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v12`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -73,7 +73,8 @@ Neue Konstante im Markup → dort ergänzen.
 - `--radius 18px`, `--radius-s 12px`, `--shadow`, `--pop`, `--font` (Systemschrift/SF), `--serif` (New York, Überschriften).
 - Aliasse für `ios-nav.js`: `--border`, `--accent`, `--card-hover`, `--muted`.
 - Apple-Designsprache: weiße Karten auf Grau, iOS-Segmente, Linien-Symbole statt Emojis, `prefers-reduced-motion/-transparency` beachten.
-- Layout: Handy einspaltig mit schwebender Tab-Leiste; ab 1024 px „Heute“ zentriert 720 px, „Verlauf“ Raster max. 1200 px.
+- Layout: Handy einspaltig mit schwebender Tab-Leiste; Tablet hoch (768–1023 px) 800 px, „Verlauf“ zweispaltig (Kalender | Einträge, Trend | Auslöser); ab 1024 px „Heute“ mit Seitenleiste, „Verlauf“ Raster max. 1200 px; ab 1600 px 1440 px, Schrift 15 px.
+- Touch (`pointer: coarse`): Tippflächen ≥ 44 px; Hover-Effekte nur in `@media (hover: hover) and (pointer: fine)`.
 
 ## Konventionen
 - Neue Farben als Variable in `:root` **und** `.dark`, nicht hart im Markup.

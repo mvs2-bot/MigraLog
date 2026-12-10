@@ -81,7 +81,6 @@
     .acts { display: flex; gap: 8px; flex: none; align-items: center; }
     .icon-btn { position: relative; overflow: hidden; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--shadow);
       display: inline-grid; place-items: center; padding: 0; transition: background .15s; }
-    .icon-btn:hover { background: var(--hover); }
     .icon-btn:disabled { opacity: .35; }
     .icon-btn .ic { width: 18px; height: 18px; }
     .icon-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -108,7 +107,7 @@
     .pm-item { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px;
       background: none; color: var(--ink); font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; }
     .pm-item .ic { width: 18px; height: 18px; color: var(--mute); }
-    .pm-item:hover, .pm-item:focus-visible { background: var(--hover); outline: none; }
+    .pm-item:focus-visible { background: var(--hover); outline: none; }
     .pm-item small { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
     .pm-item.danger, .pm-item.danger .ic { color: var(--danger); }
     .pm-sep { height: 1px; margin: 4px 6px; background: var(--sep); }
@@ -142,7 +141,6 @@
     .day .eyebrow { font-size: 12px; font-weight: 600; color: var(--mute); }
     .day h2 { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
     .link { display: inline-block; padding: 2px 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--p1); text-decoration: none; }
-    .link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
     .block { margin-top: 18px; }
     .block.first { margin-top: 0; }
@@ -155,7 +153,6 @@
     .scale button { --c: var(--lv0); position: relative; min-height: 48px; border: 0; border-radius: var(--radius-s); background: var(--well); color: var(--ink);
       font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; transition: background .15s, color .15s, transform .1s; }
     .scale button::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 6px; height: 3px; border-radius: 2px; background: var(--c); opacity: .75; }
-    .scale button:hover { background: var(--hover); }
     .scale button:active { transform: scale(.96); }
     .scale button[aria-pressed="true"] { background: var(--c); color: #fff; }
     .dark .scale button[aria-pressed="true"] { color: #1c1c1e; }
@@ -167,7 +164,6 @@
     .phases button { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: var(--radius-s); background: var(--well); color: var(--ink);
       font-size: 14px; font-weight: 500; text-align: left; transition: background .15s; }
     .phases button .ic { width: 20px; height: 20px; color: var(--mute); }
-    .phases button:hover { background: var(--hover); }
     .phases button[aria-pressed="true"] { background: var(--p1-soft); color: var(--p1); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--p1); }
     .phases button[aria-pressed="true"] .ic { color: var(--p1); }
 
@@ -175,7 +171,6 @@
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--well); color: var(--ink);
       font-size: 14px; font-weight: 500; transition: background .15s, color .15s; max-width: 100%; }
-    .chip:hover { background: var(--hover); }
     .chip[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); font-weight: 600; }
     .chip .ic { width: 15px; height: 15px; }
     .chip.add { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--mute); }
@@ -208,7 +203,6 @@
     .pick-row[aria-expanded="true"] .ic { transform: rotate(180deg); }
     .pick-pop { overscroll-behavior: contain; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 15; max-height: min(60vh, 420px); overflow: auto; padding: 6px; border-radius: 14px; background: var(--card); box-shadow: var(--pop); }
     .pick-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 15px; text-align: left; }
-    .pick-opt:hover { background: var(--hover); }
     .pick-opt .box { flex: none; width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--line); display: grid; place-items: center; color: transparent; }
     .pick-opt .box .ic { width: 14px; height: 14px; stroke-width: 2.6; }
     .pick-opt[aria-pressed="true"] { font-weight: 600; }
@@ -264,7 +258,6 @@
     .wk { margin-top: 12px; text-align: center; font-size: 11px; font-weight: 600; color: var(--mute); padding: 4px 0; }
     .days button { --c: transparent; position: relative; min-height: 44px; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       border: 0; border-radius: 12px; background: none; font-size: 15px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; transition: background .15s; padding: 0; }
-    .days button:not(:disabled):hover { background: var(--hover); }
     .days button.has { background: color-mix(in srgb, var(--c) 18%, transparent); }
     .days button.has.l3 { background: color-mix(in srgb, var(--c) 26%, transparent); }
     .days button .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
@@ -294,7 +287,6 @@
     .entry + .entry { border-top: 1px solid var(--sep); }
     .entry summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; cursor: pointer; transition: background .15s; }
     .entry summary::-webkit-details-marker { display: none; }
-    .entry summary:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
     .entry .pill { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums;
       background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); }
     .entry .txt { flex: 1; min-width: 0; }
@@ -325,7 +317,6 @@
     .mini-list h3 { padding: 14px 16px 6px; font-size: 15px; }
     .mini-list button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 16px; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
     .mini-list button + button { border-top: 1px solid var(--sep); }
-    .mini-list button:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
     .mini-list .pill, .peek .pill { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
       background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); }
     .mini-list .txt { flex: 1; min-width: 0; }
@@ -372,7 +363,6 @@
     /* Knöpfe */
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 16px; font-size: 14px; font-weight: 600; border: 0; border-radius: 999px;
       background: var(--p1); color: var(--on-p1); transition: filter .15s; text-decoration: none; }
-    .btn:hover { filter: brightness(1.06); }
     .btn:disabled { opacity: .5; }
     .btn .ic { width: 16px; height: 16px; }
     .btn.wide { width: 100%; min-height: 44px; border-radius: 12px; font-size: 15px; }
@@ -401,6 +391,20 @@
     @keyframes fade { from { opacity: 0; } }
     @keyframes scrim-in { from { opacity: 0; } }
 
+    /* Anzeigearten (docs/ANZEIGEARTEN.md): Hover-Effekte nur mit Maus/Trackpad */
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover { background: var(--hover); }
+      .pm-item:hover { background: var(--hover); outline: none; }
+      .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .scale button:hover { background: var(--hover); }
+      .phases button:hover { background: var(--hover); }
+      .chip:hover { background: var(--hover); }
+      .pick-opt:hover { background: var(--hover); }
+      .days button:not(:disabled):hover { background: var(--hover); }
+      .entry summary:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
+      .mini-list button:hover { background: color-mix(in srgb, var(--card) 70%, var(--hover)); }
+      .btn:hover { filter: brightness(1.06); }
+    }
     /* ---------------- Größere Handys / kleine Tablets ---------------- */
     @media (min-width: 480px) {
       .phases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -429,6 +433,32 @@
       .phases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .days { gap: 6px; }
       .days button { aspect-ratio: auto; min-height: 56px; font-size: 15px; }
+    }
+
+    /* ---------------- Tablet hoch (iPad 768–1023 px) ---------------- */
+    @media (min-width: 768px) and (max-width: 1023.98px) {
+      .wrap { max-width: 800px; padding-inline: 24px; }
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .a-insight { display: block; grid-area: insight; }
+      .dash { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: "head head" "stats stats" "medhint medhint" "cal recent" "trend insight"; align-items: start; }
+    }
+    /* ---------------- Großer Monitor (QHD) ab 1600 px ---------------- */
+    @media (min-width: 1600px) {
+      body { font-size: 15px; }
+      .wrap { max-width: 1440px; }
+      .today-view { max-width: 1240px; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; }
+      .dash { gap: 24px; }
+    }
+    /* ---------------- Touch (iPad, Handy): Tippflächen ≥ 44 px ---------------- */
+    @media (pointer: coarse) {
+      .icon-btn, .day .icon-btn, .cal-head .icon-btn, .mini .cal-head .icon-btn { width: 44px; height: 44px; }
+      .btn, .btn.small, .seg button, .nav-top button { min-height: 44px; }
+      .mini-list button { min-height: 44px; }
+      .chip, .time input, .seg.small button, .seg.choice button { min-height: 44px; }
+      .mini .days button { aspect-ratio: auto; min-height: 44px; }
+      .link { position: relative; }
+      .link::after { content: ""; position: absolute; inset: -12px -8px; }
     }
 
     /* Profil-Seite (nur Handy): Kontomenü als eigene Seite */
