@@ -10,7 +10,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 - Vor dem Push selbst prüfen: JS-Syntax, Alpine-Bindings ↔ Methoden/Konstanten, IDs, Design-Tokens, Dark Mode, Handy + Desktop.
 - Bei Änderung an Architektur, Dateistruktur oder Schema diese Datei im selben Commit anpassen (max. 150 Zeilen).
 - Keine Secrets. Nur der öffentliche Publishable Key (`sb_publishable_…`) ist erlaubt; niemals `service_role`/secret Key.
-- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v12`).
+- Bei jeder Änderung an gecachten Dateien Cache-Version in `sw.js` hochzählen (`V=P+"vNN"`, aktuell `v13`).
 
 ## Dateien
 | Datei | Inhalt |
@@ -38,6 +38,7 @@ Neue gecachte Datei → in `CORE` von `sw.js` aufnehmen und Version erhöhen.
 | Helfer `isOffline`, `withTimeout`, `pulse` (Klasse `.did`) | `const withTimeout` |
 | Komponente: `init`, `bootWatch`, `loadMe`, `checkAccess`, `submitAuth`, `signOut` | `async init` |
 | Daten: `loadEntries`, `save`, `send` (Timeout 8 s → Warteschlange), `flushQueue`, `deleteEntry`, `goTo` (wartet nicht aufs Senden) | `async save` |
+| Hintergrund/Tageswechsel: `saveNow` (bei `hidden`/`pagehide` erst Warteschlange, dann senden), `rollDay` (Mitternacht → neuer Tag), `resync` (online/sichtbar), Ladefehler in `loadErr` (nicht `saveState`) | `rollDay` |
 | Speicherstatus-Pille `.save-pill` + `flashSaved()`, Einklappen bei Stärke 0 `restFolded()`/`showRest` | `flashSaved`, `restFolded` |
 | Export: `exportCsv` (alle Einträge), `openPdf`/`exportPdf` (Auswahlfenster `pdfOpen`: Zeitraum `pdfFrom`/`pdfTo` + `PDF_RANGES`, schmerzfreie Tage + Spalten `pdfOpt`/`PDF_COLS`; Druckansicht `#printSheet` + `window.print`, S/W-Balken 0–5, CSS `@media print`) | `exportPdf` |
 | Start-Notbremse (8 s „Neu laden“) | `Neu laden` |

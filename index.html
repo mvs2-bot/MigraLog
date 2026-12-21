@@ -18,10 +18,15 @@
   <!-- Dark Mode vor dem ersten Rendern setzen, damit nichts aufblitzt -->
   <script>
     function grow(el) { el.style.height = 'auto'; if (el.scrollHeight) el.style.height = el.scrollHeight + 'px'; }
+    // Dark Mode setzen; bei fester Wahl folgt auch die Statusleiste (theme-color) dem Modus statt dem System
+    function applyTheme(dark, fixed) {
+      document.documentElement.classList.toggle('dark', dark);
+      if (fixed) document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#000000' : '#f2f2f7'));
+    }
     try {
       // 'overall-theme' teilen sich alle Apps auf mvs2-bot.github.io
       const t = localStorage.getItem('overall-theme');
-      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+      applyTheme(t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches), !!t);
     } catch (_) {}
   </script>
 
@@ -110,6 +115,7 @@
     .pm-item:focus-visible { background: var(--hover); outline: none; }
     .pm-item small { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
     .pm-item.danger, .pm-item.danger .ic { color: var(--danger); }
+    .pm-item:disabled { opacity: .4; }
     .pm-sep { height: 1px; margin: 4px 6px; background: var(--sep); }
 
     /* Segmente wie in iOS */
@@ -131,8 +137,8 @@
 
     /* Verlauf-Raster: auf dem Handy eine Spalte in fester Reihenfolge */
     .dash { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "head" "stats" "medhint" "cal" "trend" "recent"; }
-    .a-head { grid-area: head; } .a-trend { grid-area: trend; } .a-stats { grid-area: stats; } .a-cal { grid-area: cal; } .a-recent { grid-area: recent; } .a-medhint { grid-area: medhint; }
+      grid-template-areas: "head" "stats" "cal" "trend" "recent"; }
+    .a-head { grid-area: head; } .a-trend { grid-area: trend; } .a-stats { grid-area: stats; } .a-cal { grid-area: cal; } .a-recent { grid-area: recent; }
     .seg.small { display: inline-grid; } .seg.small button { min-height: 30px; padding: 4px 12px; font-size: 12px; }
 
     /* ---------------- Erfassung ---------------- */
@@ -148,7 +154,7 @@
     .block > .lbl small { font-size: 12px; font-weight: 500; color: var(--mute); }
     .block > .lbl small.lv { font-weight: 600; }
 
-    /* Schmerzskala 0–10: Handy 6 Spalten (je ≥ 44 px), ab 480 px alle 11 nebeneinander */
+    /* Schmerzskala 0–5: sechs Spalten (je ≥ 44 px) */
     .scale { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
     .scale button { --c: var(--lv0); position: relative; min-height: 48px; border: 0; border-radius: var(--radius-s); background: var(--well); color: var(--ink);
       font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; transition: background .15s, color .15s, transform .1s; }
@@ -245,7 +251,7 @@
     .stat p { font-size: 12px; color: var(--mute); text-wrap: pretty; }
     .stat p .up { color: var(--lv3); font-weight: 600; } .stat p .down { color: var(--ok); font-weight: 600; }
 
-    .medhint { display: flex; gap: 12px; align-items: flex-start; background: var(--lv1-soft); box-shadow: none; }
+    .medhint { grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; background: var(--lv1-soft); box-shadow: none; }
     .medhint .ic { width: 20px; height: 20px; color: var(--lv1); margin-top: 1px; }
     .medhint p { font-size: 13px; color: var(--text); }
     .medhint b { color: var(--ink); }
@@ -425,8 +431,9 @@
       .a-insight { display: block; grid-area: insight; }
       .peek-bg, .peek { display: block; }
       .dash { gap: 20px; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
-        grid-template-areas: "head head" "stats stats" "medhint medhint" "trend trend" "cal recent" "cal insight"; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
+        grid-template-areas: "head head" "stats stats" "trend trend" "cal recent" "cal insight"; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
       .card { padding: 20px; }
+      .card.list, .card.mini-list { padding: 0; }
       .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
       .stat { padding: 18px 20px; }
       .stat b { font-size: 30px; }
@@ -441,7 +448,7 @@
       .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .a-insight { display: block; grid-area: insight; }
       .dash { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-areas: "head head" "stats stats" "medhint medhint" "cal recent" "trend insight"; align-items: start; }
+        grid-template-areas: "head head" "stats stats" "cal recent" "trend insight"; align-items: start; }
     }
     /* ---------------- Großer Monitor (QHD) ab 1600 px ---------------- */
     @media (min-width: 1600px) {
@@ -457,6 +464,7 @@
       .mini-list button { min-height: 44px; }
       .chip, .time input, .seg.small button, .seg.choice button { min-height: 44px; }
       .mini .days button { aspect-ratio: auto; min-height: 44px; }
+      .pm-item, .pdf-dates input, .pick-add input, .chip-input input { min-height: 44px; }
       .link { position: relative; }
       .link::after { content: ""; position: absolute; inset: -12px -8px; }
     }
@@ -650,8 +658,8 @@
           <a class="pm-item" href="/" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
           <a class="pm-item" :href="ACCOUNT_URL" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Kontoeinstellungen</a>
           <a class="pm-item" :href="ADMIN_URL" role="menuitem" x-show="me.role === 'admin'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin-Einstellungen<small>nur Admins</small></a>
-          <button class="pm-item" type="button" role="menuitem" x-show="view === 'app'" @click="openPdf()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Kopfschmerzkalender drucken<small>PDF</small></button>
-          <button class="pm-item" type="button" role="menuitem" x-show="view === 'app'" @click="exportCsv()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Kopfschmerzkalender exportieren<small>CSV</small></button>
+          <button class="pm-item" type="button" role="menuitem" x-show="view === 'app'" :disabled="!filled().length" @click="openPdf()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Kopfschmerzkalender drucken<small>PDF</small></button>
+          <button class="pm-item" type="button" role="menuitem" x-show="view === 'app'" :disabled="!filled().length" @click="exportCsv()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Kopfschmerzkalender exportieren<small>CSV</small></button>
           <div class="pm-sep"></div>
           <button class="pm-item danger" type="button" role="menuitem" @click="signOut()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Abmelden</button>
         </div>
@@ -697,7 +705,7 @@
     <div class="card">
       <h2>Noch nicht freigeschaltet</h2>
       <p class="lead">Dein Konto <b x-text="user?.email"></b> hat noch keinen Zugriff auf den KopfschmerzTracker. Sobald ein Admin dich freischaltet, kannst du hier direkt loslegen.</p>
-      <button @click="checkAccess()" type="button" class="btn ghost wide">Erneut prüfen</button>
+      <button @click="recheck($el)" :disabled="accessBusy" type="button" class="btn ghost wide" x-text="accessBusy ? 'Prüft …' : 'Erneut prüfen'"></button>
     </div>
   </section>
 
@@ -926,13 +934,12 @@
           <b><span x-text="stats().streak"></span> <small x-text="stats().streak === 1 ? 'Tag' : 'Tage'"></small></b>
           <p x-text="'Rekord ' + stats().best + (stats().best === 1 ? ' Tag' : ' Tage')"></p>
         </article>
+        <!-- Hinweis Medikamententage (immer bezogen auf den laufenden Monat) -->
+        <div class="card medhint" x-show="medDaysThisMonth() >= MED_DAYS_HINT" x-cloak role="note">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16v.01"/></svg>
+          <p>Du hast diesen Monat an <b x-text="medDaysThisMonth() + ' Tagen'"></b> Schmerzmittel genommen. Ab etwa 10 Tagen im Monat kann das selbst Kopfschmerzen begünstigen. Sprich das gern bei deinem nächsten Arzttermin an. Der Export unten hilft dabei.</p>
+        </div>
       </section>
-
-      <!-- Hinweis Medikamententage (immer bezogen auf den laufenden Monat) -->
-      <div class="card medhint a-medhint" x-show="medDaysThisMonth() >= MED_DAYS_HINT" x-cloak role="note">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16v.01"/></svg>
-        <p>Du hast diesen Monat an <b x-text="medDaysThisMonth() + ' Tagen'"></b> Schmerzmittel genommen. Ab etwa 10 Tagen im Monat kann das selbst Kopfschmerzen begünstigen. Sprich das gern bei deinem nächsten Arzttermin an. Der Export unten hilft dabei.</p>
-      </div>
 
       <!-- Monatskalender -->
       <article class="card a-cal" aria-label="Monatskalender">
@@ -1064,8 +1071,8 @@
         <a class="pm-item" href="/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
           <a class="pm-item" :href="ACCOUNT_URL"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Kontoeinstellungen</a>
           <a class="pm-item" :href="ADMIN_URL" x-show="me.role === 'admin'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin-Einstellungen<small>nur Admins</small></a>
-          <button class="pm-item" type="button" @click="openPdf()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Kopfschmerzkalender drucken<small>PDF</small></button>
-          <button class="pm-item" type="button" @click="exportCsv()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Kopfschmerzkalender exportieren<small>CSV</small></button>
+          <button class="pm-item" type="button" :disabled="!filled().length" @click="openPdf()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Kopfschmerzkalender drucken<small>PDF</small></button>
+          <button class="pm-item" type="button" :disabled="!filled().length" @click="exportCsv()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Kopfschmerzkalender exportieren<small>CSV</small></button>
           <div class="pm-sep"></div>
           <button class="pm-item danger" type="button" @click="signOut()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Abmelden</button>
       </div>
@@ -1077,7 +1084,7 @@
 <template x-if="pdfOpen">
   <div class="pdf-wrap" @keydown.escape.window="pdfOpen = false">
     <div class="pdf-bg" @click="pdfOpen = false"></div>
-    <section class="card pdf-dlg" role="dialog" aria-modal="true" aria-labelledby="pdfTitle" x-init="$nextTick(() => $el.querySelector('.btn:not(.ghost)').focus())">
+    <section class="card pdf-dlg" role="dialog" aria-modal="true" aria-labelledby="pdfTitle" x-init="$nextTick(() => ($el.querySelector('.btn:not(.ghost):not(:disabled)') || $el.querySelector('.btn')).focus())">
       <h3 id="pdfTitle">PDF für den Druck</h3>
       <p class="pdf-label">Zeitraum</p>
       <div class="seg" role="group" aria-label="Zeitraum">
@@ -1124,18 +1131,19 @@
         <button @click="openPeek(addDaysOf(peek, 1))" :disabled="peek >= today()" class="icon-btn" type="button" aria-label="Nächster Tag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button @click="closePeek()" class="icon-btn close" type="button" aria-label="Schließen" x-init="$nextTick(() => $el.focus())"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
+      <!-- e?. schützt beim Löschen: Alpine wertet die Kinder noch einmal aus, bevor x-if sie entfernt -->
       <template x-if="e">
         <div>
-          <div class="peek-sum" :style="'--c: var(--lv' + level(e) + ')'">
-            <span class="pill" x-text="e.pain ?? '–'" aria-hidden="true"></span>
-            <div><b x-text="entryWord(e)"></b><small x-text="snippet(e)"></small></div>
+          <div class="peek-sum" :style="'--c: var(--lv' + (e ? level(e) : 0) + ')'">
+            <span class="pill" x-text="e?.pain ?? '–'" aria-hidden="true"></span>
+            <div><b x-text="e && entryWord(e)"></b><small x-text="e && snippet(e)"></small></div>
           </div>
-          <dl><template x-for="r in details(e)" :key="r[0]"><div style="display:contents"><dt x-text="r[0]"></dt><dd x-text="r[1]"></dd></div></template></dl>
-          <div class="row-acts" x-show="confirmDelete !== e.entry_date">
+          <dl><template x-for="r in (e ? details(e) : [])" :key="r[0]"><div style="display:contents"><dt x-text="r[0]"></dt><dd x-text="r[1]"></dd></div></template></dl>
+          <div class="row-acts" x-show="confirmDelete !== e?.entry_date">
             <button type="button" class="btn" @click="goTo(peek); closePeek()">Bearbeiten</button>
-            <button type="button" class="btn ghost" style="color: var(--danger)" @click="confirmDelete = e.entry_date">Löschen</button>
+            <button type="button" class="btn ghost" style="color: var(--danger)" @click="confirmDelete = e?.entry_date">Löschen</button>
           </div>
-          <div class="row-acts" x-show="confirmDelete === e.entry_date" x-cloak role="alertdialog" aria-label="Eintrag löschen?">
+          <div class="row-acts" x-show="confirmDelete === e?.entry_date" x-cloak role="alertdialog" aria-label="Eintrag löschen?">
             <span style="font-weight: 600; color: var(--ink)">Eintrag endgültig löschen?</span>
             <button type="button" class="btn ghost small" @click="confirmDelete = null">Abbrechen</button>
             <button type="button" class="btn red small" :disabled="deleting" @click="deleteEntry(e)" x-text="deleting ? 'Löscht …' : 'Löschen'"></button>
@@ -1239,6 +1247,9 @@
       desk: false,                // Desktop-Layout ab 1024 px
       peek: null,                 // Datum im Seitenfeld des Verlaufs (nur Desktop)
       deleting: false,
+      accessBusy: false,          // „Erneut prüfen“ läuft
+      loadErr: '',                // Verlauf nicht geladen: '' | offline | error (getrennt vom Speicherstatus)
+      lastToday: toISO(new Date()), // für den Tageswechsel bei offener App
       tick: 0,                    // ändert sich beim Tageswechsel, damit „heute“ neu berechnet wird
 
       // ------------------------------------------------------------
@@ -1261,14 +1272,7 @@
           }
         });
 
-        let session = null;
-        try { ({ data: { session } } = await withTimeout(this.sb.auth.getSession(), 10000)); }
-        catch (e) { this.bootFailed(); return; }
-        if (this.view !== 'loading' || this.booted) return;
-        this.booted = true;
-        if (session && this.authMode !== 'recover') { this.user = session.user; await this.checkAccess(); }
-        else if (this.authMode !== 'recover') this.view = 'auth';
-
+        // Listener immer registrieren, auch wenn Passwort-Link oder Start-Wächter schneller waren
         // Offener Bereich bleibt beim Neuladen erhalten; Profil gibt es nur auf dem Handy
         const mobileMq = matchMedia('(max-width: 767.98px)');
         const deskMq = matchMedia('(min-width: 1024px)');
@@ -1282,15 +1286,49 @@
         window.addEventListener('storage', e => {
           if (e.key !== 'overall-theme' || !e.newValue) return;
           this.dark = e.newValue === 'dark';
-          document.documentElement.classList.toggle('dark', this.dark);
+          applyTheme(this.dark, true);
         });
-        window.addEventListener('online', () => this.flushQueue());
+        window.addEventListener('online', () => this.resync());
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState !== 'visible' || this.view !== 'app') return;
-          this.tick++;
-          this.flushQueue();
+          if (this.view !== 'app') return;
+          if (document.visibilityState === 'hidden') { this.saveNow(); return; }
+          this.rollDay();
+          this.resync();
         });
-        window.addEventListener('beforeunload', () => { if (this.saveState === 'pending') this.save(); });
+        window.addEventListener('pagehide', () => this.saveNow());
+        setInterval(() => this.rollDay(), 60000);   // Mitternacht bei offener App
+
+        let session = null;
+        try { ({ data: { session } } = await withTimeout(this.sb.auth.getSession(), 10000)); }
+        catch (e) { this.bootFailed(); return; }
+        if (this.view !== 'loading' || this.booted) return;
+        this.booted = true;
+        if (session && this.authMode !== 'recover') { this.user = session.user; await this.checkAccess(); }
+        else if (this.authMode !== 'recover') this.view = 'auth';
+      },
+
+      // Neuer Tag bei offener App: stand man auf „heute“, geht es zum neuen Tag (sonst landet der Eintrag auf gestern)
+      rollDay() {
+        const now = toISO(new Date());
+        if (now === this.lastToday) return;
+        const was = this.lastToday; this.lastToday = now; this.tick++;
+        if (this.view !== 'app' || this.date !== was) return;
+        if (this.saveState === 'pending') this.save();
+        this.date = now; this.calMonth = now.slice(0, 7);
+        this.openDate(now); this.saveState = 'idle';
+      },
+      // App geht in den Hintergrund oder wird geschlossen: offene Änderung sofort sichern
+      // (erst in die Warteschlange, damit nichts verloren geht, falls der Browser das Senden abbricht)
+      saveNow() {
+        if (this.saveState !== 'pending' || !this.user) return;
+        const row = this.buildRow(), q = this.readQueue(); q[row.entry_date] = row; this.writeQueue(q);
+        this.save();
+      },
+      // Wieder online / wieder sichtbar: Warteschlange senden, fehlenden Verlauf nachladen
+      async resync() {
+        if (this.view !== 'app') return;
+        await this.flushQueue();
+        if (this.loadErr) await this.loadEntries();
       },
 
       async bootWatch() {
@@ -1312,13 +1350,16 @@
       reset() {
         this.user = null; this.menuOpen = false;
         this.me = { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null };
-        this.entry = emptyEntry(); this.entries = []; this.tab = 'today';
+        clearTimeout(this.saveTimer);
+        this.entry = emptyEntry(); this.entries = []; this.tab = 'today'; this.range = 'month';
+        this.saveState = 'idle'; this.lastSync = null; this.loadErr = ''; this.peek = null; this.pdfOpen = false; this.confirmDelete = null;
+        this.date = this.lastToday = toISO(new Date()); this.calMonth = this.date.slice(0, 7);
         this.form.password = ''; this.switchAuth('login'); this.view = 'auth';
       },
 
       toggleTheme() {
         this.dark = !this.dark;
-        document.documentElement.classList.toggle('dark', this.dark);
+        applyTheme(this.dark, true);
         try { localStorage.setItem('overall-theme', this.dark ? 'dark' : 'light'); } catch (_) {}
       },
 
@@ -1360,11 +1401,18 @@
         if (error) { if (isOffline(error)) { try { const c = localStorage.getItem(key); known = c !== null; ok = c === '1'; } catch (_) {} } else console.error(error); }
         // Ohne Netz und ohne gemerkte Freischaltung: nicht „nicht freigeschaltet“ zeigen, sondern „Keine Verbindung“
         if (!known && isOffline(error) && this.view === 'loading') { this.bootMsg = 'Keine Verbindung zum Server. Bitte neu laden.'; this.bootFail = true; return; }
-        else { try { localStorage.setItem(key, ok ? '1' : '0'); } catch (_) {} }
+        if (!error) { try { localStorage.setItem(key, ok ? '1' : '0'); } catch (_) {} }
         if (!ok) { this.view = 'noaccess'; return; }
         this.view = 'app';
         await this.loadEntries();
         this.flushQueue();
+      },
+
+      // „Erneut prüfen“ mit sichtbarer Rückmeldung
+      async recheck(btn) {
+        this.accessBusy = true;
+        try { await this.checkAccess(); } finally { this.accessBusy = false; }
+        if (this.view === 'noaccess') pulse(btn);
       },
 
       // ------------------------------------------------------------
@@ -1398,7 +1446,11 @@
       },
       async signOut() {
         if (this.saveState === 'pending') await this.save();
-        await this.sb.auth.signOut();
+        // Ohne Netz scheitert das Abmelden am Server: dann wenigstens lokal abmelden
+        let error;
+        try { ({ error } = await withTimeout(this.sb.auth.signOut(), 6000)); } catch (e) { error = e; }
+        if (error) { try { await this.sb.auth.signOut({ scope: 'local' }); } catch (_) {} }
+        if (this.view !== 'auth') this.reset();
       },
 
       // ------------------------------------------------------------
@@ -1413,11 +1465,11 @@
         let data, error;
         try { ({ data, error } = await withTimeout(this.sb.from('migralog_entries').select('*').order('entry_date', { ascending: false }).limit(1500), 12000)); } catch (e) { error = e; }
         this.loadingList = false;
-        if (error) { if (!isOffline(error)) console.error(error); this.saveState = isOffline(error) ? 'offline' : 'error'; }
-        else { this.entries = data || []; this.lastSync = new Date(); }
+        if (error) { if (!isOffline(error)) console.error(error); this.loadErr = isOffline(error) ? 'offline' : 'error'; }
+        else { this.entries = data || []; this.lastSync = new Date(); this.loadErr = ''; }
         // Noch nicht gesendete Einträge darüberlegen
         for (const row of Object.values(this.readQueue())) this.upsertLocal(row);
-        this.openDate(this.date);
+        if (this.saveState !== 'pending' && this.saveState !== 'saving') this.openDate(this.date);
       },
 
       openDate(iso) {
@@ -1492,29 +1544,33 @@
 
       async deleteEntry(e) {
         this.deleting = true;
-        const q = this.readQueue(); delete q[e.entry_date]; this.writeQueue(q);
-        let ok = true;
+        // offene Änderung am selben Tag nicht nach dem Löschen wieder anlegen
+        if (this.date === e.entry_date) { clearTimeout(this.saveTimer); if (this.saveState === 'pending') this.saveState = 'idle'; }
+        let ok = true, error = null;
         if (e.id) {
-          const { data, error } = await this.sb.from('migralog_entries').delete().eq('id', e.id).eq('user_id', this.user.id).select('id');
-          ok = !error && data?.length;
-          if (!ok) console.error(error);
+          let data;
+          try { ({ data, error } = await withTimeout(this.sb.from('migralog_entries').delete().eq('id', e.id).eq('user_id', this.user.id).select('id'), 8000)); } catch (x) { error = x; }
+          ok = !error && !!data?.length;
+          if (!ok && !isOffline(error)) console.error(error);
         }
         this.deleting = false;
-        if (!ok) { alert('Löschen hat nicht geklappt. Bitte versuch es noch einmal.'); return; }
+        if (!ok) { alert(isOffline(error) ? 'Keine Verbindung. Löschen geht nur online.' : 'Löschen hat nicht geklappt. Bitte versuch es noch einmal.'); return; }
+        const q = this.readQueue(); delete q[e.entry_date]; this.writeQueue(q);
         this.confirmDelete = null;
         this.entries = this.entries.filter(a => a.entry_date !== e.entry_date);
         if (this.date === e.entry_date) { this.entry = emptyEntry(); this.saveState = 'idle'; }
       },
 
       syncLevel() {
-        if (this.saveState === 'error') return 'error';
-        if (this.saveState === 'offline' || Object.keys(this.readQueue()).length) return 'pending';
+        if (this.saveState === 'error' || this.loadErr === 'error') return 'error';
+        if (this.saveState === 'offline' || this.loadErr || Object.keys(this.readQueue()).length) return 'pending';
         return '';
       },
       syncText() {
         const n = Object.keys(this.readQueue()).length;
         if (this.saveState === 'error') return 'Speichern fehlgeschlagen';
-        if (this.saveState === 'offline' || n) return `Offline · ${n || 1} ${n === 1 || !n ? 'Eintrag wartet' : 'Einträge warten'}`;
+        if (this.saveState === 'offline' || n) return n ? `Offline · ${n} ${n === 1 ? 'Eintrag wartet' : 'Einträge warten'}` : 'Offline';
+        if (this.loadErr) return this.loadErr === 'offline' ? 'Offline · Verlauf noch nicht geladen' : 'Verlauf konnte nicht geladen werden';
         if (this.saveState === 'saving' || this.saveState === 'pending') return 'Speichert …';
         return this.lastSync ? 'Verbunden · zuletzt ' + this.lastSync.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'Verbunden';
       },
@@ -1544,7 +1600,7 @@
         this.entry.pain = this.entry.pain === n ? null : n;
         // kleine Hilfe: 0 ohne Phase → schmerzfrei; Schmerz bei „schmerzfrei“ → Phase offen lassen
         if (this.entry.pain === 0 && !this.entry.phase) this.entry.phase = 'free';
-        else if (this.entry.pain > 0 && this.entry.phase === 'free') this.entry.phase = null;
+        else if (this.entry.pain !== 0 && this.entry.phase === 'free') this.entry.phase = null;
         this.queueSave();
       },
       toggle(k, v) {
@@ -1764,7 +1820,7 @@
         const b = [this.pdfFrom || all[0]?.entry_date, this.pdfTo || all[all.length - 1]?.entry_date];
         const pains = all.filter(e => e.pain > 0).map(e => Math.min(e.pain, 5));
         const avg = pains.length ? (pains.reduce((x, y) => x + y, 0) / pains.length).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '–';
-        const medDays = all.filter(e => (e.meds || []).length).length, count = {};
+        const medDays = all.filter(e => (e.meds || []).some(v => v !== 'Kaffee')).length, count = {};
         for (const e of all.filter(isMigraine)) for (const t of e.triggers || []) count[t] = (count[t] || 0) + 1;
         const top = Object.keys(count).sort((x, y) => count[y] - count[x])[0] || '–';
         const cols = PDF_COLS.filter(c => opt.cols.includes(c.id));
@@ -1787,7 +1843,7 @@
           <p class="ps-meta">${esc(this.me.name)} · Zeitraum ${b[0] ? d(b[0]) + ' – ' + d(b[1]) : '–'} · erstellt am ${d(this.today())}</p>
           <div class="ps-sum">
             <span>Kopfschmerztage <b>${list.filter(isMigraine).length}</b></span><span>Ø Stärke <b>${avg}</b> / 5</span>
-            <span>Tage mit Medikation <b>${medDays}</b></span><span>Häufigster Auslöser <b>${esc(top)}</b></span>
+            <span>Tage mit Schmerzmitteln <b>${medDays}</b></span><span>Häufigster Auslöser <b>${esc(top)}</b></span>
           </div>
           ${opt.cols.includes('pain') ? `<div class="ps-legend">${PAIN_WORDS.map((w, i) => `<span>${bar(i)} ${i} ${w}</span>`).join('')}</div>` : ''}
           <table><thead><tr><th class="ps-date">Datum</th>${cols.map(c => `<th${c.id === 'pain' ? ' class="ps-pain"' : ''}>${c.label}</th>`).join('')}</tr></thead>
