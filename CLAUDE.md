@@ -18,7 +18,7 @@ Kein Build, kein npm: reines HTML/CSS/JS, Alpine.js + supabase-js per CDN. Sprac
 | `index.html` | komplette App: `<style>`, Konstanten, Markup, Alpine-Komponente `migraLog()` |
 | `sw.js` | Service Worker: eigene Dateien Netz zuerst (4 s), CDN aus Cache, **Supabase nie cachen** |
 | `manifest.json`, `icon.svg`, `icon.png`, `apple-touch-icon.png`, `icons/` | PWA, Icons |
-| `shared/ios-nav.js` | **Kopie** aus `mvs2-bot.github.io/shared/` – nur dort ändern, dann hierher kopieren |
+| `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
 | `README.md` | Funktionsbeschreibung (Erfassung, Auswertung, Rollen, Design) |
 
 Neue gecachte Datei → in `CORE` von `sw.js` aufnehmen und Version erhöhen.

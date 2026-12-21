@@ -10,7 +10,7 @@ mit wenigen Fingertipps erfassen. Gleiche Designsprache und gleicher Kontozugang
 | `index.html` | die komplette App: HTML, eigenes CSS, Alpine.js und supabase-js über CDN |
 | `manifest.json`, `sw.js` | installierbar, App-Hülle offline verfügbar |
 | `icon.svg`, `icon.png`, `apple-touch-icon.png`, `icons/` | App-Icon im Langschatten-Stil (Kopf mit Blitz auf Pflaume), maskable und Favicon |
-| `shared/ios-nav.js` | Kopie aus `mvs2-bot.github.io` (Zurück/Neu laden in der iOS-Web-App) |
+| `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io` geladen (Zurück/Neu laden in der iOS-Web-App) |
 | Datenbank | Migration `…_migralog_core` im Repo `supabase-core` |
 
 ## Erfassung (ein Eintrag pro Tag)
