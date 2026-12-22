@@ -1446,10 +1446,10 @@
       },
       async signOut() {
         if (this.saveState === 'pending') await this.save();
-        // Ohne Netz scheitert das Abmelden am Server: dann wenigstens lokal abmelden
+        // Ohne Netz scheitert das Abmelden am Server (auch scope 'local'): dann die Sitzung auf diesem Gerät selbst entfernen
         let error;
         try { ({ error } = await withTimeout(this.sb.auth.signOut(), 6000)); } catch (e) { error = e; }
-        if (error) { try { await this.sb.auth.signOut({ scope: 'local' }); } catch (_) {} }
+        if (error) { try { localStorage.removeItem(this.sb.auth.storageKey); } catch (_) {} }
         if (this.view !== 'auth') this.reset();
       },
 
@@ -1504,25 +1504,28 @@
         clearTimeout(this.saveTimer);
         const row = this.buildRow();
         this.upsertLocal(row);
+        // Wartet noch eine ältere Fassung dieses Tages, gilt ab jetzt diese
+        const q = this.readQueue(); if (q[row.entry_date]) { q[row.entry_date] = row; this.writeQueue(q); }
         this.saveState = 'saving';
         const ok = await this.send(row);
-        if (ok) { if (this.saveState === 'saving') { this.saveState = 'saved'; this.flashSaved(); } }
-        else if (navigator.onLine === false || this.saveState === 'offline') {
-          const q = this.readQueue(); q[row.entry_date] = row; this.writeQueue(q);
-        }
+        if (ok && this.saveState === 'saving') { this.saveState = 'saved'; this.flashSaved(); }
       },
 
-      async send(row) {
+      sendNo: {},   // je Tag: Nummer der neuesten Fassung, damit eine späte Antwort nichts Neueres überschreibt
+      async send(row, fromQueue = false) {
+        const day = row.entry_date, no = fromQueue ? this.sendNo[day] : (this.sendNo[day] = (this.sendNo[day] || 0) + 1);
+        const newest = () => this.sendNo[day] === no;
         let data, error;
         try { ({ data, error } = await withTimeout(this.sb.from('migralog_entries').upsert(row, { onConflict: 'user_id,entry_date' }).select().single(), 8000)); }
         catch (e) { error = e; }   // Timeout zählt als offline → Warteschlange
         if (error) {
-          if (isOffline(error)) { this.saveState = 'offline'; const q = this.readQueue(); q[row.entry_date] = row; this.writeQueue(q); }
+          if (isOffline(error)) { this.saveState = 'offline'; if (!fromQueue && newest()) { const q = this.readQueue(); q[day] = row; this.writeQueue(q); } }
           else { console.error(error); this.saveState = 'error'; }
           return false;
         }
-        this.upsertLocal(data);
-        const q = this.readQueue(); if (q[row.entry_date]) { delete q[row.entry_date]; this.writeQueue(q); }
+        if (newest()) this.upsertLocal(data);
+        // Nur die gesendete Fassung entfernen, nicht eine inzwischen neuere
+        const q = this.readQueue(); if (q[day] && JSON.stringify(q[day]) === JSON.stringify(row)) { delete q[day]; this.writeQueue(q); }
         this.lastSync = new Date();
         return true;
       },
@@ -1532,7 +1535,8 @@
         const rows = Object.values(this.readQueue());
         if (!rows.length) return;
         let all = true;
-        for (const r of rows) if (!(await this.send(r))) { all = false; break; }
+        // Ein abgelehnter Tag hält die übrigen nicht auf, ohne Netz ist Schluss
+        for (const r of rows) if (!(await this.send(r, true))) { all = false; if (this.saveState === 'offline') break; }
         if (all && this.saveState === 'offline') { this.saveState = 'saved'; this.flashSaved(); }
       },
 
